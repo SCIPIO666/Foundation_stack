@@ -1,0 +1,116 @@
+
+
+# ------------------------------------------------------------------------------
+#  Package Dependencies 
+# ------------------------------------------------------------------------------
+node_modules/
+jspm_packages/
+web_modules/
+
+# ------------------------------------------------------------------------------
+# Environment Variables & Security (CRITICAL - Keeps API keys safe)
+# ------------------------------------------------------------------------------
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.pem
+*.key
+*.cert
+config.json
+
+# ------------------------------------------------------------------------------
+# Backend & Server-Side (Node.js & Express)
+# ------------------------------------------------------------------------------
+# Diagnostic/Debug logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Server build outputs (if using TypeScript or Babel on the backend)
+/dist
+/build
+/out
+tsconfig.tsbuildinfo
+
+# Uploads directory (If your Express app accepts local image/file uploads)
+/server/uploads/*
+/uploads/*
+!**/uploads/.gitkeep
+
+# ------------------------------------------------------------------------------
+# Databases & Cache (MongoDB & Redis)
+# ------------------------------------------------------------------------------
+# Local MongoDB data directories (if running mongod locally without Docker)
+.mongodb/
+data/db/
+db_data/
+
+# SQLite/Local storage fallbacks
+*.db
+*.sqlite
+*.sqlite3
+
+# Log files
+*.log
+mongo.log
+
+# ------------------------------------------------------------------------------
+# Frontend Build Tooling (React / Next.js / Vite)
+# ------------------------------------------------------------------------------
+# Production build outputs
+/client/build/
+/client/dist/
+/client/out/
+
+# Bundler/Compiler caches
+.cache/
+.parcel-cache/
+.eslintcache
+.stylelintcache
+.prettiercache
+.vite/
+
+# Next.js specific (if using Next.js for React)
+.next/
+
+# ------------------------------------------------------------------------------
+# Testing & Code Quality
+# ------------------------------------------------------------------------------
+# Coverage reports (Jest, Mocha, Vitest)
+coverage/
+.nyc_output/
+
+# End-to-End testing caches and reports (Cypress, Playwright)
+.cypress/
+.playwright/
+playwright-report/
+test-results/
+
+# ------------------------------------------------------------------------------
+# Operating System & IDE Files
+# ------------------------------------------------------------------------------
+# macOS
+.DS_Store
+.AppleDouble
+._*
+
+# Windows
+Thumbs.db
+[Dd]esktop.ini
+
+# Editors (VS Code / JetBrains)
+.vscode/*
+!.vscode/extensions.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/settings.json
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.swp
