@@ -1,0 +1,195 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+ provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================
+// CORE USER MANAGEMENT
+// ============================================================
+
+model User {
+  id            String        @id @default(cuid())
+  email         String        @unique
+  password      String        // bcrypt hashed
+  name          String?
+  avatarUrl     String?
+  isActive      Boolean       @default(true)
+  isEmailVerified Boolean     @default(false)
+  emailVerifyToken String?
+  emailVerifyExpires DateTime?
+  passwordResetToken String?
+  passwordResetExpires DateTime?
+  lastLoginAt   DateTime?
+  lastLoginIP   String?
+  
+  // Relationships
+  roleId        String
+  role          Role          @relation(fields: [roleId], references: [id])
+  sessions      Session[]
+  attachments   Attachment[]
+  auditLogs     AuditLog[]
+  createdBy     String?       // user ID who created this user (for admin)
+  
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  
+  @@index([email])
+  @@index([roleId])
+  @@index([isActive])
+}
+
+model Role {
+  id          String        @id @default(cuid())
+  name        String        @unique  // "SUPER_ADMIN", "ADMIN", "MANAGER", "USER", "GUEST"
+  description String?
+  permissions Permission[]   @relation("RolePermissions")
+  
+  users       User[]
+  
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Permission {
+  id          String        @id @default(cuid())
+  resource    String        // "user", "attachment", "dashboard", "settings"
+  action      String        // "create", "read", "update", "delete", "manage"
+  description String?
+  
+  roles       Role[]        @relation("RolePermissions")
+  
+  @@unique([resource, action])
+  @@index([resource])
+}
+
+// ============================================================
+// SESSION MANAGEMENT
+// ============================================================
+
+model Session {
+  id          String        @id @default(cuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+  token       String        @unique
+  expiresAt   DateTime
+  ipAddress   String?
+  userAgent   String?
+  isRevoked   Boolean       @default(false)
+  
+  createdAt   DateTime      @default(now())
+  
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+// ============================================================
+// FILE ATTACHMENTS
+// ============================================================
+
+model Attachment {
+  id          String        @id @default(cuid())
+  filename    String
+  originalName String
+  fileUrl     String        // Cloudinary URL
+  fileType    String        // "image", "pdf", "document", "spreadsheet"
+  mimeType    String
+  fileSize    Int           // bytes
+  publicId    String?       // Cloudinary public ID for deletion
+  folder      String        // "avatars", "reports", "documents"
+  
+  userId      String
+  user        User          @relation(fields: [userId], references: [id])
+  relatedId   String?       // Optional: link to any other model (polymorphic)
+  relatedType String?       // "Test", "Patient", "Report"
+  
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  
+  @@index([userId])
+  @@index([relatedId, relatedType])
+  @@index([folder])
+}
+
+// ============================================================
+// AUDIT & LOGGING
+// ============================================================
+
+model AuditLog {
+  id          String        @id @default(cuid())
+  userId      String?
+  user        User?         @relation(fields: [userId], references: [id])
+  action      String        // "CREATE", "READ", "UPDATE", "DELETE", "LOGIN", "LOGOUT"
+  resource    String        // "user", "attachment", "settings"
+  resourceId  String?
+  oldValues   Json?
+  newValues   Json?
+  ipAddress   String?
+  userAgent   String?
+  status      String        // "SUCCESS", "FAILURE"
+  errorMessage String?
+  
+  createdAt   DateTime      @default(now())
+  
+  @@index([userId])
+  @@index([action])
+  @@index([resource])
+  @@index([createdAt])
+}
+
+// ============================================================
+// SYSTEM CONFIGURATION
+// ============================================================
+
+model SystemSetting {
+  id          String        @id @default(cuid())
+  key         String        @unique
+  value       Json
+  description String?
+  category    String        // "email", "storage", "auth", "general"
+  
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  
+  @@index([key])
+  @@index([category])
+}
+
+// ============================================================
+// EMAIL QUEUE (Optional with Bull/Redis)
+// ============================================================
+
+model EmailQueue {
+  id          String        @id @default(cuid())
+  to          String
+  subject     String
+  template    String        // "welcome", "reset-password", "verify-email"
+  data        Json          // Template variables
+  attempts    Int           @default(0)
+  maxAttempts Int           @default(3)
+  lastError   String?
+  sentAt      DateTime?
+  
+  createdAt   DateTime      @default(now())
+  
+  @@index([sentAt])
+  @@index([createdAt])
+}
+
+
+//=====================================================================
+
+          //END OF BASE STACK MODELS
+//=====================================================================
+
+//=====================FEATURE MODELS==================================//
+
